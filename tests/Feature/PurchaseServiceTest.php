@@ -174,4 +174,107 @@ class PurchaseServiceTest extends TestCase
             '-500'
         );
     }
+
+    public function test_it_receives_purchase_and_updates_stock(): void
+    {
+        $unit = Unit::create([
+            'code' => 'dus',
+            'name' => 'Dus',
+        ]);
+
+        $product = Product::create([
+            'sku' => 'RECEIVE-TEST',
+            'name' => 'Mi Instan Penerimaan Test',
+            'base_unit_id' => $unit->id,
+            'stock_qty_base' => 80,
+            'min_stock_base' => 10,
+            'average_cost_base' => 2500,
+            'is_active' => true,
+        ]);
+
+        $productUnit = ProductUnit::create([
+            'product_id' => $product->id,
+            'unit_id' => $unit->id,
+            'conversion_to_base' => 40,
+            'purchase_price' => 112000,
+            'sale_price' => 120000,
+            'is_purchase_unit' => true,
+            'is_sale_unit' => false,
+        ]);
+
+        $service = app(PurchaseService::class);
+
+        $purchase = $service->createDraft(
+            'PB-RECEIVE-001',
+            '2026-10-21'
+        );
+
+        $service->addItem(
+            $purchase->id,
+            $productUnit->id,
+            '1'
+        );
+
+        $received = $service->receivePurchase($purchase->id);
+
+        $product->refresh();
+
+        $this->assertSame('received', $received->status);
+        $this->assertEquals(120, $product->stock_qty_base);
+        $this->assertEquals(2600, $product->average_cost_base);
+
+        $this->assertDatabaseHas('stock_movements', [
+            'product_id' => $product->id,
+            'type' => 'purchase',
+            'reference_type' => 'purchase',
+            'reference_id' => $purchase->id,
+        ]);
+    }
+
+    public function test_it_rejects_receiving_the_same_purchase_twice(): void
+    {
+        $unit = Unit::create([
+            'code' => 'pcs',
+            'name' => 'Buah',
+        ]);
+
+        $product = Product::create([
+            'sku' => 'DUPLICATE-RECEIVE-TEST',
+            'name' => 'Barang Uji Penerimaan Ulang',
+            'base_unit_id' => $unit->id,
+            'stock_qty_base' => 0,
+            'min_stock_base' => 0,
+            'average_cost_base' => 0,
+            'is_active' => true,
+        ]);
+
+        $productUnit = ProductUnit::create([
+            'product_id' => $product->id,
+            'unit_id' => $unit->id,
+            'conversion_to_base' => 1,
+            'purchase_price' => 5000,
+            'sale_price' => 6000,
+            'is_purchase_unit' => true,
+            'is_sale_unit' => true,
+        ]);
+
+        $service = app(PurchaseService::class);
+
+        $purchase = $service->createDraft(
+            'PB-RECEIVE-002',
+            '2026-10-21'
+        );
+
+        $service->addItem(
+            $purchase->id,
+            $productUnit->id,
+            '2'
+        );
+
+        $service->receivePurchase($purchase->id);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $service->receivePurchase($purchase->id);
+    }
 }
