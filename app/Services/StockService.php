@@ -48,10 +48,22 @@ class StockService
             $unitCostBase = (float) $productUnit->purchase_price
                 / (float) $productUnit->conversion_to_base;
 
-            $product->stock_qty_base =
-                (float) $product->stock_qty_base + $quantityBase;
+            $oldStock = (float) $product->stock_qty_base;
+            $oldAverageCost = (float) $product->average_cost_base;
 
-            $product->average_cost_base = $unitCostBase;
+            $newStock = $oldStock + $quantityBase;
+
+            if ($newStock > 0) {
+                $newAverageCost = (
+                    ($oldStock * $oldAverageCost)
+                    + ($quantityBase * $unitCostBase)
+                ) / $newStock;
+            } else {
+                $newAverageCost = $unitCostBase;
+            }
+
+            $product->stock_qty_base = $newStock;
+            $product->average_cost_base = $newAverageCost;
             $product->save();
 
             return StockMovement::create([
