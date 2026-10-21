@@ -277,4 +277,58 @@ class PurchaseServiceTest extends TestCase
 
         $service->receivePurchase($purchase->id);
     }
+    
+    public function test_it_rejects_adding_item_to_received_purchase(): void
+    {
+        $unit = Unit::create([
+            'code' => 'pcs',
+            'name' => 'Buah',
+        ]);
+
+        $product = Product::create([
+            'sku' => 'RECEIVED-ITEM-TEST',
+            'name' => 'Barang Uji Pembelian Diterima',
+            'base_unit_id' => $unit->id,
+            'stock_qty_base' => 0,
+            'min_stock_base' => 0,
+            'average_cost_base' => 0,
+            'is_active' => true,
+        ]);
+
+        $productUnit = ProductUnit::create([
+            'product_id' => $product->id,
+            'unit_id' => $unit->id,
+            'conversion_to_base' => 1,
+            'purchase_price' => 5000,
+            'sale_price' => 6000,
+            'is_purchase_unit' => true,
+            'is_sale_unit' => true,
+        ]);
+
+        $service = app(PurchaseService::class);
+
+        $purchase = $service->createDraft(
+            'PB-RECEIVED-ITEM-001',
+            '2026-10-21'
+        );
+
+        $service->addItem(
+            $purchase->id,
+            $productUnit->id,
+            '2'
+        );
+
+        $service->receivePurchase($purchase->id);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Detail hanya bisa ditambahkan ke pembelian draft.'
+        );
+
+        $service->addItem(
+            $purchase->id,
+            $productUnit->id,
+            '1'
+        );
+    }
 }
