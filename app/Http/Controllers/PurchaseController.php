@@ -101,4 +101,15 @@ class PurchaseController extends Controller
             ->route('purchases.show', $purchase)
             ->with('success', 'Barang berhasil ditambahkan ke pembelian.');
     }
+    
+    public function receive(
+        int $purchase,
+        PurchaseService $purchaseService
+    ): RedirectResponse {
+        $purchaseService->receivePurchase($purchase);
+
+        return redirect()
+            ->route('purchases.show', $purchase)
+            ->with('success', 'Pembelian berhasil diterima dan stok telah diperbarui.');
+    }
 }

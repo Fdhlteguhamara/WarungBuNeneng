@@ -67,6 +67,21 @@
             <p><strong>Nomor:</strong> {{ $purchase->purchase_number }}</p>
             <p><strong>Tanggal:</strong> {{ $purchase->purchase_date->format('d-m-Y') }}</p>
             <p><strong>Status:</strong> {{ strtoupper($purchase->status) }}</p>
+            @if ($purchase->status === 'draft')
+                <form
+                    method="POST"
+                    action="{{ route('purchases.receive', $purchase->id) }}"
+                    onsubmit="return confirm('Yakin ingin menerima pembelian ini? Stok akan bertambah dan transaksi tidak dapat diterima ulang.');"
+                >
+                    @csrf
+                    <button
+                        type="submit"
+                        style="padding: 10px 16px; background: #15803d; color: white; border: 0; border-radius: 4px; cursor: pointer;"
+                    >
+                        Terima Pembelian
+                    </button>
+                </form>
+            @endif
             <p><strong>Catatan:</strong> {{ $purchase->notes ?: '-' }}</p>
         </section>
 
