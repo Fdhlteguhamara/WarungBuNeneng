@@ -379,4 +379,130 @@ class SaleServiceTest extends TestCase
             '1'
         );
     }
+    
+    public function test_it_records_initial_payment_when_completing_sale(): void
+    {
+        $unit = Unit::create([
+            'code' => 'pcs',
+            'name' => 'Buah',
+        ]);
+
+        $category = Category::create([
+            'name' => 'Makanan',
+            'is_active' => true,
+        ]);
+
+        $product = Product::create([
+            'sku' => 'MIE-008',
+            'name' => 'Mi Instan Pembayaran',
+            'category_id' => $category->id,
+            'base_unit_id' => $unit->id,
+            'stock_qty_base' => 10,
+            'min_stock_base' => 2,
+            'average_cost_base' => 2500,
+            'is_active' => true,
+        ]);
+
+        $productUnit = ProductUnit::create([
+            'product_id' => $product->id,
+            'unit_id' => $unit->id,
+            'conversion_to_base' => 1,
+            'purchase_price' => 2500,
+            'sale_price' => 3000,
+            'is_purchase_unit' => true,
+            'is_sale_unit' => true,
+        ]);
+
+        $service = app(SaleService::class);
+
+        $sale = $service->createDraft(
+            'PJ-20261022-008',
+            '2026-10-22'
+        );
+
+        $service->addItem($sale->id, $productUnit->id, '3');
+
+        $completedSale = $service->completeSale(
+            $sale->id,
+            '4000'
+        );
+
+        $this->assertEquals(4000, $completedSale->paid_amount);
+
+        $this->assertDatabaseHas('customer_payments', [
+            'sale_id' => $sale->id,
+            'payment_date' => '2026-10-22 00:00:00',
+            'amount' => 4000,
+        ]);
+
+        $this->assertEquals(
+            4000,
+            (float) $completedSale->customerPayments()->sum('amount')
+        );
+    }
+    
+    public function test_it_records_installment_and_updates_paid_amount(): void
+    {
+        $sale = Sale::create([
+            'sale_number' => 'PJ-CICIL-001',
+            'sale_date' => '2026-10-22',
+            'status' => 'completed',
+            'total_amount' => 90000,
+            'paid_amount' => 40000,
+        ]);
+
+        $updatedSale = app(SaleService::class)->recordPayment(
+            $sale->id,
+            '20000',
+            '2026-10-23',
+            'Cicilan pertama'
+        );
+
+        $this->assertEquals(60000, $updatedSale->paid_amount);
+
+        $this->assertDatabaseHas('customer_payments', [
+            'sale_id' => $sale->id,
+            'amount' => 20000,
+            'notes' => 'Cicilan pertama',
+        ]);
+
+        $this->assertEquals(
+            20000,
+            (float) $updatedSale->customerPayments()->sum('amount')
+        );
+    }
+
+    public function test_it_rejects_payment_exceeding_remaining_debt(): void
+    {
+        $sale = Sale::create([
+            'sale_number' => 'PJ-CICIL-002',
+            'sale_date' => '2026-10-22',
+            'status' => 'completed',
+            'total_amount' => 90000,
+            'paid_amount' => 70000,
+        ]);
+
+        try {
+            app(SaleService::class)->recordPayment(
+                $sale->id,
+                '20001'
+            );
+
+            $this->fail(
+                'Pembayaran yang melebihi sisa utang seharusnya ditolak.'
+            );
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertSame(
+                'Pembayaran tidak boleh melebihi sisa utang.',
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertEquals(70000, $sale->fresh()->paid_amount);
+
+        $this->assertDatabaseMissing('customer_payments', [
+            'sale_id' => $sale->id,
+            'amount' => 20001,
+        ]);
+    }
 }

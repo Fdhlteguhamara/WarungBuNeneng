@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -43,6 +44,15 @@
         .button-secondary {
             background: #64748b;
         }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font: inherit;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -75,9 +85,33 @@
         }
         .notice {
             padding: 12px;
-            background: #eff6ff;
             border-radius: 6px;
-            color: #1d4ed8;
+            margin-bottom: 16px;
+        }
+        .success {
+            color: #216e39;
+            background: #eaf8ee;
+        }
+        .error {
+            color: #b91c1c;
+            background: #fef2f2;
+        }
+        .section-note {
+            margin-top: 0;
+            line-height: 1.6;
+        }
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 16px;
+                overflow-x: auto;
+            }
+            th, td {
+                padding: 8px;
+                white-space: nowrap;
+            }
         }
     </style>
 </head>
@@ -93,6 +127,29 @@
         </a>
     </div>
 
+    @if (session('success'))
+        <div class="notice success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="notice error">
+            <strong>Periksa kembali input berikut:</strong>
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @php
+        $total = (float) $sale->total_amount;
+        $paid = (float) $sale->paid_amount;
+        $remaining = max(0, $total - $paid);
+    @endphp
+
     <div class="card">
         <h2>{{ $sale->sale_number }}</h2>
 
@@ -104,6 +161,11 @@
         <p>
             <strong>Status:</strong>
             <span class="status">{{ strtoupper($sale->status) }}</span>
+        </p>
+
+        <p>
+            <strong>Pelanggan:</strong>
+            {{ $sale->customer?->name ?? 'Pelanggan umum' }}
         </p>
 
         <p>
@@ -143,31 +205,17 @@
         @endif
 
         <div class="summary">
-            <div>Total: <strong>Rp {{ number_format((float) $sale->total_amount, 0, ',', '.') }}</strong></div>
-            <div>Dibayar: <strong>Rp {{ number_format((float) $sale->paid_amount, 0, ',', '.') }}</strong></div>
-            <div>Sisa: <strong>Rp {{ number_format(max(0, (float) $sale->total_amount - (float) $sale->paid_amount), 0, ',', '.') }}</strong></div>
+            <div>Total:
+                <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
+            </div>
+            <div>Dibayar:
+                <strong>Rp {{ number_format($paid, 0, ',', '.') }}</strong>
+            </div>
+            <div>Sisa bon:
+                <strong>Rp {{ number_format($remaining, 0, ',', '.') }}</strong>
+            </div>
         </div>
     </div>
-
-    @if ($sale->status === 'draft')
-        <div class="card">
-            <h2>Tambah Barang</h2>
-    @if (session('success'))
-        <div class="card" style="color: #216e39; background: #eaf8ee;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="card" style="color: #b91c1c; background: #fef2f2;">
-            <strong>Periksa kembali input berikut:</strong>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     @if ($sale->status === 'draft')
         <div class="card">
@@ -178,20 +226,12 @@
                     Belum ada produk aktif yang diizinkan untuk penjualan.
                 </p>
             @else
-                <form
-                    method="POST"
-                    action="{{ route('sales.items.store', $sale) }}"
-                >
+                <form method="POST" action="{{ route('sales.items.store', $sale) }}">
                     @csrf
 
                     <p>
-                        <label for="product_unit_id">Produk dan Satuan</label><br>
-                        <select
-                            id="product_unit_id"
-                            name="product_unit_id"
-                            required
-                            style="width: 100%; padding: 10px; margin-top: 6px;"
-                        >
+                        <label for="product_unit_id">Produk dan Satuan</label>
+                        <select id="product_unit_id" name="product_unit_id" required>
                             <option value="">-- Pilih produk --</option>
                             @foreach ($productUnits as $productUnit)
                                 <option
@@ -207,7 +247,7 @@
                     </p>
 
                     <p>
-                        <label for="quantity">Jumlah</label><br>
+                        <label for="quantity">Jumlah</label>
                         <input
                             id="quantity"
                             name="quantity"
@@ -216,14 +256,11 @@
                             step="0.001"
                             value="{{ old('quantity', '1') }}"
                             required
-                            style="width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box;"
                         >
                     </p>
 
                     <p>
-                        <label for="unit_price">
-                            Harga Jual per Satuan (opsional)
-                        </label><br>
+                        <label for="unit_price">Harga Jual per Satuan (opsional)</label>
                         <input
                             id="unit_price"
                             name="unit_price"
@@ -232,62 +269,135 @@
                             step="0.01"
                             value="{{ old('unit_price') }}"
                             placeholder="Kosongkan untuk memakai harga jual produk"
-                            style="width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box;"
                         >
                     </p>
 
-                    <button class="button" type="submit">
-                        Tambahkan Barang
-                    </button>
+                    <button class="button" type="submit">Tambahkan Barang</button>
                 </form>
-            @endif            
-            @if ($sale->status === 'draft' && $sale->items->isNotEmpty())
-                <div class="card">
-                    <h2>Selesaikan Penjualan</h2>
-
-                    <p>
-                        Total penjualan:
-                        <strong>
-                            Rp {{ number_format((float) $sale->total_amount, 0, ',', '.') }}
-                        </strong>
-                    </p>
-
-                    <p class="muted">
-                        Masukkan jumlah uang yang diterima. Jika pelanggan membayar
-                        sebagian, sisa pembayaran akan terlihat pada transaksi.
-                    </p>
-
-                    <form
-                        method="POST"
-                        action="{{ route('sales.complete', $sale) }}"
-                        onsubmit="return confirm('Selesaikan penjualan dan kurangi stok barang?')"
-                    >
-                        @csrf
-
-                        <p>
-                            <label for="paid_amount">Jumlah Dibayar (Rp)</label><br>
-                            <input
-                                id="paid_amount"
-                                name="paid_amount"
-                                type="number"
-                                min="0"
-                                max="{{ $sale->total_amount }}"
-                                step="0.01"
-                                value="{{ old('paid_amount', $sale->total_amount) }}"
-                                required
-                                style="width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box;"
-                            >
-                        </p>
-
-                        <button class="button" type="submit">
-                            Selesaikan Penjualan
-                        </button>
-                    </form>
-                </div>
             @endif
         </div>
+
+        @if ($sale->items->isNotEmpty())
+            <div class="card">
+                <h2>Selesaikan Penjualan</h2>
+
+                <p class="section-note">
+                    Masukkan jumlah uang yang diterima. Jika pelanggan membayar
+                    sebagian, sisa pembayaran akan dicatat sebagai bon.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ route('sales.complete', $sale) }}"
+                    onsubmit="return confirm('Selesaikan penjualan dan kurangi stok barang?')"
+                >
+                    @csrf
+
+                    <p>
+                        <label for="paid_amount">Jumlah Dibayar (Rp)</label>
+                        <input
+                            id="paid_amount"
+                            name="paid_amount"
+                            type="number"
+                            min="0"
+                            max="{{ $sale->total_amount }}"
+                            step="0.01"
+                            value="{{ old('paid_amount', $sale->total_amount) }}"
+                            required
+                        >
+                    </p>
+
+                    <button class="button" type="submit">Selesaikan Penjualan</button>
+                </form>
+            </div>
+        @endif
     @endif
+
+    @if ($sale->status === 'completed')
+        <div class="card">
+            <h2>Riwayat Pembayaran</h2>
+
+            @if ($sale->customerPayments->isEmpty())
+                <p class="muted">Belum ada catatan pembayaran untuk transaksi ini.</p>
+            @else
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Nominal</th>
+                        <th>Catatan</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach ($sale->customerPayments as $payment)
+                        <tr>
+                            <td>{{ $payment->payment_date->format('d-m-Y') }}</td>
+                            <td>Rp {{ number_format((float) $payment->amount, 0, ',', '.') }}</td>
+                            <td>{{ $payment->notes ?: '-' }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            @endif
         </div>
+
+        @if ($remaining > 0)
+            <div class="card">
+                <h2>Catat Cicilan</h2>
+
+                <p class="section-note">
+                    Sisa bon pelanggan saat ini:
+                    <strong>Rp {{ number_format($remaining, 0, ',', '.') }}</strong>
+                </p>
+
+                <form method="POST" action="{{ route('sales.payments.store', $sale) }}">
+                    @csrf
+
+                    <p>
+                        <label for="amount">Jumlah Cicilan (Rp)</label>
+                        <input
+                            id="amount"
+                            name="amount"
+                            type="number"
+                            min="0.01"
+                            max="{{ $remaining }}"
+                            step="0.01"
+                            value="{{ old('amount') }}"
+                            required
+                        >
+                    </p>
+
+                    <p>
+                        <label for="payment_date">Tanggal Pembayaran</label>
+                        <input
+                            id="payment_date"
+                            name="payment_date"
+                            type="date"
+                            value="{{ old('payment_date', now()->format('Y-m-d')) }}"
+                        >
+                    </p>
+
+                    <p>
+                        <label for="payment_notes">Catatan (opsional)</label>
+                        <textarea
+                            id="payment_notes"
+                            name="notes"
+                            rows="3"
+                            maxlength="1000"
+                        >{{ old('notes') }}</textarea>
+                    </p>
+
+                    <button class="button" type="submit">Simpan Cicilan</button>
+                </form>
+            </div>
+        @else
+            <div class="card">
+                <h2>Status Pembayaran</h2>
+                <p class="notice success">
+                    Tidak ada sisa bon. Pembayaran penjualan ini sudah lunas.
+                </p>
+            </div>
+        @endif
     @endif
 </div>
 </body>

@@ -21,3 +21,4 @@ Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
 Route::get('/sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
 Route::post('/sales/{sale}/items', [SaleController::class, 'storeItem'])->name('sales.items.store');
 Route::post('/sales/{sale}/complete', [SaleController::class, 'complete'])->name('sales.complete');
+Route::post('/sales/{sale}/payments', [SaleController::class, 'recordPayment'])->name('sales.payments.store');

@@ -10,6 +10,7 @@ class Sale extends Model
 {
     protected $fillable = [
         'sale_number',
+        'customer_id',
         'sale_date',
         'status',
         'total_amount',

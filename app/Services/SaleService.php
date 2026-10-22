@@ -215,7 +215,72 @@ class SaleService
             $sale->status = 'completed';
             $sale->save();
 
-            return $sale->fresh('items');
+            if ($paid > 0) {
+                $sale->customerPayments()->create([
+                    'payment_date' => now()->toDateString(),
+                    'amount' => $paid,
+                    'notes' => 'Pembayaran awal penjualan '
+                        . $sale->sale_number,
+                ]);
+            }
+
+            return $sale->fresh(['items', 'customerPayments']);
+        });
+    }
+    
+    public function recordPayment(
+        int $saleId,
+        string $amount,
+        ?string $paymentDate = null,
+        ?string $notes = null
+    ): Sale {
+        return DB::transaction(function () use (
+            $saleId,
+            $amount,
+            $paymentDate,
+            $notes
+        ) {
+            $sale = Sale::query()
+                ->lockForUpdate()
+                ->findOrFail($saleId);
+
+            if ($sale->status !== 'completed') {
+                throw new InvalidArgumentException(
+                    'Pembayaran hanya bisa dicatat untuk penjualan yang sudah selesai.'
+                );
+            }
+
+            if (! is_numeric($amount) || (float) $amount <= 0) {
+                throw new InvalidArgumentException(
+                    'Jumlah pembayaran harus lebih dari nol.'
+                );
+            }
+
+            $paymentAmount = round((float) $amount, 2);
+            $total = round((float) $sale->total_amount, 2);
+            $alreadyPaid = round((float) $sale->paid_amount, 2);
+            $remaining = round($total - $alreadyPaid, 2);
+
+            if ($paymentAmount > $remaining) {
+                throw new InvalidArgumentException(
+                    'Pembayaran tidak boleh melebihi sisa utang.'
+                );
+            }
+
+            $sale->customerPayments()->create([
+                'payment_date' => $paymentDate
+                    ?? now()->toDateString(),
+                'amount' => $paymentAmount,
+                'notes' => $notes,
+            ]);
+
+            $sale->paid_amount = round(
+                $alreadyPaid + $paymentAmount,
+                2
+            );
+            $sale->save();
+
+            return $sale->fresh(['items', 'customerPayments']);
         });
     }
 }

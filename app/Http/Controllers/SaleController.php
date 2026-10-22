@@ -82,6 +82,11 @@ class SaleController extends Controller
         $sale->load([
             'items.product',
             'items.productUnit.unit',
+            'customerPayments' => function ($query) {
+                $query->orderByDesc('payment_date')
+                    ->orderByDesc('id');
+            },
+            'customer',
         ]);
 
         $productUnits = ProductUnit::query()
@@ -161,5 +166,42 @@ class SaleController extends Controller
         return redirect()
             ->route('sales.show', $sale)
             ->with('success', 'Penjualan berhasil diselesaikan.');
+    }
+    
+    public function recordPayment(
+        Request $request,
+        Sale $sale,
+        SaleService $saleService
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'payment_date' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'amount.required' => 'Jumlah cicilan wajib diisi.',
+            'amount.numeric' => 'Jumlah cicilan harus berupa angka.',
+            'amount.gt' => 'Jumlah cicilan harus lebih dari nol.',
+            'payment_date.date' => 'Tanggal pembayaran tidak valid.',
+            'notes.max' => 'Catatan maksimal 1000 karakter.',
+        ]);
+
+        try {
+            $saleService->recordPayment(
+                $sale->id,
+                (string) $validated['amount'],
+                $validated['payment_date'] ?? null,
+                $validated['notes'] ?? null
+            );
+        } catch (\InvalidArgumentException $exception) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'amount' => $exception->getMessage(),
+                ]);
+        }
+
+        return redirect()
+            ->route('sales.show', $sale)
+            ->with('success', 'Cicilan pelanggan berhasil dicatat.');
     }
 }

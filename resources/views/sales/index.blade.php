@@ -141,7 +141,11 @@
             <tbody>
                 @forelse ($sales as $sale)
                     <tr>
-                        <td>{{ $sale->sale_number }}</td>
+                        <td>
+                            <a href="{{ route('sales.show', $sale) }}">
+                                {{ $sale->sale_number }}
+                            </a>
+                        </td>
                         <td>{{ $sale->sale_date->format('d-m-Y') }}</td>
                         <td>{{ $sale->items_count }}</td>
                         <td>
