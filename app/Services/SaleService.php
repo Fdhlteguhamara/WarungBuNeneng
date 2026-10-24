@@ -217,7 +217,7 @@ class SaleService
 
             if ($paid > 0) {
                 $sale->customerPayments()->create([
-                    'payment_date' => now()->toDateString(),
+                    'payment_date' => $sale->sale_date->toDateString(),
                     'amount' => $paid,
                     'notes' => 'Pembayaran awal penjualan '
                         . $sale->sale_number,
