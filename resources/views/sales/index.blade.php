@@ -116,6 +116,10 @@
         Warung Bu Neneng — Kelola transaksi penjualan dan pembayaran.
     </p>
 
+    <p> 
+	<a href="{{ route('stock_movements.index') }}">Riwayat Stok</a>
+    </p>
+
     <div class="toolbar">
         <span>
             Total transaksi pada halaman ini: {{ $sales->count() }}

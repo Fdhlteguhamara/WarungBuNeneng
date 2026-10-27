@@ -83,6 +83,10 @@
             Warung Bu Neneng — Kelola pembelian dan penerimaan stok.
         </p>
         
+	<p>
+	    <a href="{{ route('stock_movements.index') }}">Riwayat Stok</a>
+	</p>
+
         <p>
             <a href="{{ route('purchases.create') }}"
             style="display: inline-block; padding: 10px 16px; background: #2563eb; color: white; text-decoration: none; border-radius: 4px;">

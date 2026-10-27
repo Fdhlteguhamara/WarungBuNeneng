@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\StockMovementController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -22,3 +23,4 @@ Route::get('/sales/{sale}', [SaleController::class, 'show'])->name('sales.show')
 Route::post('/sales/{sale}/items', [SaleController::class, 'storeItem'])->name('sales.items.store');
 Route::post('/sales/{sale}/complete', [SaleController::class, 'complete'])->name('sales.complete');
 Route::post('/sales/{sale}/payments', [SaleController::class, 'recordPayment'])->name('sales.payments.store');
+Route::get('/stock-movements', [StockMovementController::class, 'index'])->name('stock_movements.index');
