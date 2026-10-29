@@ -82,6 +82,43 @@
         </p>
 
         <div class="table-wrapper">
+            <form method="GET" action="{{ route('stock_movements.index') }}" style="background: white; padding: 16px; margin-bottom: 16px; border-radius: 8px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end;">
+                    <div>
+                        <label for="product_id">Produk</label><br>
+                        <select name="product_id" id="product_id">
+                            <option value="">Semua Produk</option>
+                            @foreach ($products as $product)
+                                <option value="{{ $product->id }}" @selected(request('product_id') == $product->id)>
+                                    {{ $product->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="type">Jenis Pergerakan</label><br>
+                        <select name="type" id="type">
+                            <option value="">Semua Jenis</option>
+                            <option value="purchase" @selected(request('type') === 'purchase')>Pembelian</option>
+                            <option value="sale" @selected(request('type') === 'sale')>Penjualan</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="date_from">Dari Tanggal</label><br>
+                        <input type="date" name="date_from" id="date_from" value="{{ request('date_from') }}">
+                    </div>
+
+                    <div>
+                        <label for="date_to">Sampai Tanggal</label><br>
+                        <input type="date" name="date_to" id="date_to" value="{{ request('date_to') }}">
+                    </div>
+
+                    <button type="submit">Terapkan Filter</button>
+                    <a href="{{ route('stock_movements.index') }}">Reset</a>
+                </div>
+            </form>
             <table>
                 <thead>
                     <tr>
@@ -101,7 +138,18 @@
                             <td>
                                 {{ $movement->product?->name ?? 'Produk tidak ditemukan' }}
                             </td>
-                            <td>{{ ucfirst($movement->type) }}</td>
+                            <td>
+				@switch($movement->type)
+				    @case('purchase')
+					Pembelian
+				        @break
+				    @case('sale')
+					Penjualan
+					@break
+				    @default
+					{{ ucfirst($movement->type) }}
+				@endswitch
+			    </td>
                             <td>{{ rtrim(rtrim(number_format((float) $movement->quantity_base, 3, ',', '.'), '0'),',') }}</td>
                             <td>
                                 Rp {{ number_format((float) $movement->unit_cost, 2, ',', '.') }}
