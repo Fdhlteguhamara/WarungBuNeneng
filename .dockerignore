@@ -5,3 +5,6 @@
 vendor/
 node_modules/
 .phpunit.result.cache
+
+# Generated frontend assets
+/public/build

@@ -1,0 +1,33 @@
+services:
+  app:
+    image: ghcr.io/fdhlteguhamara/warungbuneneng-app:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    working_dir: /var/www/html
+    env_file:
+      - ../.env.production
+    volumes:
+      - warung_storage:/var/www/html/storage
+    networks:
+      - warung-network
+
+  web:
+    image: ghcr.io/fdhlteguhamara/warungbuneneng-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    ports:
+      - "172.18.0.1:8080:80"
+    depends_on:
+      - app
+    networks:
+      warung-network:
+        ipv4_address: 172.19.0.3
+
+volumes:
+  warung_storage:
+    name: warungbuneneng_storage
+
+networks:
+  warung-network:
+    external: true
+    name: warung-network
