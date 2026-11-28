@@ -1,3 +1,4 @@
+
 name: Docker Images
 
 on:
@@ -98,3 +99,177 @@ jobs:
             ${{ env.IMAGE_PREFIX }}-${{ matrix.target }}:latest
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  deploy:
+    name: Deploy to Production
+    needs:
+      - build-release
+
+    if: >
+      github.event_name == 'workflow_run' &&
+      needs.build-release.result == 'success' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: read
+
+    concurrency:
+      group: warungbuneneng-production
+      cancel-in-progress: false
+
+    env:
+      PROD_HOST: ${{ secrets.PROD_HOST }}
+      PROD_USER: ${{ secrets.PROD_USER }}
+      GHCR_USERNAME: ${{ github.actor }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Configure SSH
+        env:
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+
+          printf '%s\n' "$PROD_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$PROD_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Prepare deployment directory
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$PROD_USER@$PROD_HOST" \
+            'mkdir -p /opt/warungbuneneng/deployment'
+
+      - name: Upload production Compose file
+        run: |
+          scp -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            deployment/compose.production.yaml \
+            "$PROD_USER@$PROD_HOST:/opt/warungbuneneng/deployment/compose.production.yaml"
+
+      - name: Deploy application
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          GHCR_TOKEN_B64="$(printf '%s' "$GHCR_TOKEN" | base64 -w 0)"
+
+          ssh -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$PROD_USER@$PROD_HOST" \
+            "bash -s" <<REMOTE
+          set -Eeuo pipefail
+
+          cd /opt/warungbuneneng
+
+          IMAGE_TAG='${IMAGE_TAG}'
+          GHCR_USERNAME='${GHCR_USERNAME}'
+          GHCR_TOKEN_B64='${GHCR_TOKEN_B64}'
+
+          DOCKER_CONFIG="\$(mktemp -d)"
+          export DOCKER_CONFIG
+
+          DEPLOY_STARTED=false
+          ROLLBACK_DONE=false
+
+          NEW_COMPOSE=(
+            docker compose
+            -p warungbuneneng
+            -f deployment/compose.production.yaml
+          )
+
+          OLD_COMPOSE=(
+            docker compose
+            -p warungbuneneng
+            -f /opt/warungbuneneng/compose.production.yaml
+          )
+
+          cleanup() {
+            STATUS=\$?
+
+            if [ "\$STATUS" -ne 0 ] &&
+               [ "\$DEPLOY_STARTED" = "true" ] &&
+               [ "\$ROLLBACK_DONE" = "false" ]; then
+
+              echo "Deployment failed. Attempting rollback..."
+
+              if "\${OLD_COMPOSE[@]}" up -d; then
+                echo "Rollback completed successfully."
+              else
+                echo "CRITICAL: Rollback failed. Manual intervention required."
+              fi
+
+              ROLLBACK_DONE=true
+            fi
+
+            docker logout ghcr.io >/dev/null 2>&1 || true
+            rm -rf "\$DOCKER_CONFIG" || true
+
+            exit "\$STATUS"
+          }
+
+          trap cleanup EXIT
+
+          printf '%s' "\$GHCR_TOKEN_B64" |
+            base64 -d |
+            docker login ghcr.io \
+              --username "\$GHCR_USERNAME" \
+              --password-stdin
+
+          unset GHCR_TOKEN_B64
+
+          export IMAGE_TAG
+
+          echo "Validating Compose configuration..."
+          "\${NEW_COMPOSE[@]}" config --quiet
+
+          echo "Pulling release images: \$IMAGE_TAG"
+          "\${NEW_COMPOSE[@]}" pull
+
+          echo "Starting deployment..."
+          DEPLOY_STARTED=true
+
+          "\${NEW_COMPOSE[@]}" up -d
+
+          echo "Checking HTTP health..."
+
+          HEALTHY=false
+
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 5 \
+              http://172.18.0.1:8080/ >/dev/null 2>&1; then
+              HEALTHY=true
+              break
+            fi
+
+            echo "Health check attempt \$attempt/30 failed."
+            sleep 5
+          done
+
+          if [ "\$HEALTHY" != "true" ]; then
+            echo "HTTP health check failed."
+            exit 1
+          fi
+
+          echo "Production deployment successful."
+          DEPLOY_STARTED=false
+          REMOTE
