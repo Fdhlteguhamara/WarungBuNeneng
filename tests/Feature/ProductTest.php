@@ -6,12 +6,28 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ProductTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $admin = User::create([
+            'name' => 'Admin Tes',
+            'email' => 'admin-product@test.com',
+            'password' => 'secret',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin);
+    }
 
     private function createCategory(string $name): Category
     {

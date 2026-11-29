@@ -18,12 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UnitSeeder::class,
             CategorySeeder::class,
-        ]);
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            UserSeeder::class,
         ]);
     }
 }

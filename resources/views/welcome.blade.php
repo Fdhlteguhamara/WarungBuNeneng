@@ -119,9 +119,27 @@
 </head>
 <body>
     <header>
-        <div class="container">
-            <h1>Warung Bu Neneng</h1>
-            <p>Sistem pengelolaan warung keluarga</p>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <h1>Warung Bu Neneng</h1>
+                <p>Sistem pengelolaan warung keluarga</p>
+            </div>
+            @auth
+                <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.12); padding: 8px 14px; border-radius: 8px;">
+                    <div style="font-size: 13px; text-align: right;">
+                        <div style="font-weight: bold;">{{ auth()->user()->name }}</div>
+                        <div style="font-size: 11px; color: #d1fae5;">
+                            {{ auth()->user()->role === 'admin' ? '👑 Pemilik/Admin' : '🛒 Kasir Keluarga' }}
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
+                        @csrf
+                        <button type="submit" style="background: #ffffff; color: #176b45; border: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; font-size: 12px; cursor: pointer;">
+                            Keluar
+                        </button>
+                    </form>
+                </div>
+            @endauth
         </div>
     </header>
 
@@ -145,10 +163,12 @@
                        href="{{ route('products.index') }}">
                         Daftar Produk
                     </a>
-                    <a class="btn btn-secondary"
-                       href="{{ route('products.create') }}">
-                        + Tambah Produk
-                    </a>
+                    @if (auth()->user()->isAdmin())
+                        <a class="btn btn-secondary"
+                           href="{{ route('products.create') }}">
+                            + Tambah Produk
+                        </a>
+                    @endif
                 </div>
             </div>
 
@@ -169,6 +189,7 @@
                 </div>
             </div>
 
+            @if (auth()->user()->isAdmin())
             <div class="card">
                 <h3>🚚 Pembelian</h3>
                 <p>
@@ -198,6 +219,7 @@
                     </a>
                 </div>
             </div>
+            @endif
         </section>
     </main>
 

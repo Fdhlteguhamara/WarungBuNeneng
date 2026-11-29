@@ -136,14 +136,28 @@
 
         <div class="nav-links">
             <a href="{{ url('/') }}">⬅ Dashboard</a>
-            <span>|</span>
-            <a href="{{ route('purchases.index') }}">Pembelian</a>
+            @if (auth()->user()?->isAdmin())
+                <span>|</span>
+                <a href="{{ route('purchases.index') }}">Pembelian</a>
+            @endif
             <span>|</span>
             <a href="{{ route('sales.index') }}">Penjualan</a>
-            <span>|</span>
-            <a href="{{ route('stock_movements.index') }}">Riwayat Mutasi Stok</a>
+            @if (auth()->user()?->isAdmin())
+                <span>|</span>
+                <a href="{{ route('stock_movements.index') }}">Riwayat Mutasi Stok</a>
+            @endif
             <span style="flex-grow: 1;"></span>
-            <a href="{{ route('products.create') }}" class="btn btn-primary">+ Tambah Produk Baru</a>
+            @if (auth()->user()?->isAdmin())
+                <a href="{{ route('products.create') }}" class="btn btn-primary">+ Tambah Produk Baru</a>
+            @endif
+            @auth
+                <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
+                    @csrf
+                    <button type="submit" class="btn btn-outline" style="font-size: 12px; padding: 6px 10px;">
+                        Keluar ({{ auth()->user()->name }})
+                    </button>
+                </form>
+            @endauth
         </div>
 
         @if (session('success'))
@@ -248,14 +262,16 @@
                             <td>
                                 <div class="actions-cell">
                                     <a href="{{ route('products.show', $product) }}" class="btn btn-outline" title="Kelola Satuan & Riwayat">Detail</a>
-                                    <a href="{{ route('products.edit', $product) }}" class="btn btn-secondary">Edit</a>
-                                    <form method="POST" action="{{ route('products.toggle_status', $product) }}" style="margin: 0;">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="btn {{ $product->is_active ? 'btn-danger' : 'btn-warning' }}" onclick="return confirm('Ubah status produk {{ $product->name }}?')">
-                                            {{ $product->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                        </button>
-                                    </form>
+                                    @if (auth()->user()?->isAdmin())
+                                        <a href="{{ route('products.edit', $product) }}" class="btn btn-secondary">Edit</a>
+                                        <form method="POST" action="{{ route('products.toggle_status', $product) }}" style="margin: 0;">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn {{ $product->is_active ? 'btn-danger' : 'btn-warning' }}" onclick="return confirm('Ubah status produk {{ $product->name }}?')">
+                                                {{ $product->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

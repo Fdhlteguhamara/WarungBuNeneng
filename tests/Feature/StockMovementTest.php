@@ -13,6 +13,21 @@ class StockMovementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $admin = \App\Models\User::create([
+            'name' => 'Admin Tes',
+            'email' => 'admin@test.com',
+            'password' => 'secret',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin);
+    }
+
     private function createProduct(string $sku, string $name): Product
     {
         $unit = Unit::create([
