@@ -150,12 +150,6 @@
 
             <button type="submit" class="btn-submit">Masuk ke Sistem</button>
         </form>
-
-        <div class="demo-box">
-            <div><strong>Akun Standar Warung:</strong></div>
-            <div style="margin-top: 4px;">👑 <strong>Pemilik/Admin:</strong> <code>admin@warungku.local</code> (Kata Sandi: <code>password123</code>)</div>
-            <div style="margin-top: 4px;">🛒 <strong>Kasir/Keluarga:</strong> <code>kasir@warungku.local</code> (Kata Sandi: <code>password123</code>)</div>
-        </div>
     </div>
 </body>
 </html>
