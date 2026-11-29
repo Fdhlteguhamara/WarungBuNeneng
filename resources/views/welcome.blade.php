@@ -136,18 +136,18 @@
 
         <section class="grid">
             <div class="card">
-                <h3>📦 Pembelian</h3>
+                <h3>📦 Produk & Satuan</h3>
                 <p>
-                    Kelola pembelian barang dari pemasok dan penerimaan stok.
+                    Kelola master barang dagangan, multi-satuan, harga beli/jual, dan stok minimum.
                 </p>
                 <div class="actions">
                     <a class="btn btn-primary"
-                       href="{{ route('purchases.index') }}">
-                        Daftar Pembelian
+                       href="{{ route('products.index') }}">
+                        Daftar Produk
                     </a>
                     <a class="btn btn-secondary"
-                       href="{{ route('purchases.create') }}">
-                        + Tambah Pembelian
+                       href="{{ route('products.create') }}">
+                        + Tambah Produk
                     </a>
                 </div>
             </div>
@@ -165,6 +165,36 @@
                     <a class="btn btn-secondary"
                        href="{{ route('sales.create') }}">
                         + Buat Penjualan
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🚚 Pembelian</h3>
+                <p>
+                    Kelola pembelian barang dari pemasok dan penerimaan stok.
+                </p>
+                <div class="actions">
+                    <a class="btn btn-primary"
+                       href="{{ route('purchases.index') }}">
+                        Daftar Pembelian
+                    </a>
+                    <a class="btn btn-secondary"
+                       href="{{ route('purchases.create') }}">
+                        + Tambah Pembelian
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📋 Riwayat Mutasi Stok</h3>
+                <p>
+                    Audit trail seluruh pergerakan barang masuk dan keluar dengan filter tanggal.
+                </p>
+                <div class="actions">
+                    <a class="btn btn-primary"
+                       href="{{ route('stock_movements.index') }}">
+                        Audit Mutasi Stok
                     </a>
                 </div>
             </div>

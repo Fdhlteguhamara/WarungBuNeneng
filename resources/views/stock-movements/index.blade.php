@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -76,6 +75,10 @@
         </p>
 
         <p>
+            <a href="{{ url('/') }}">Dashboard</a>
+            |
+            <a href="{{ route('products.index') }}">Daftar Produk</a>
+            |
             <a href="{{ route('purchases.index') }}">Daftar Pembelian</a>
             |
             <a href="{{ route('sales.index') }}">Daftar Penjualan</a>
