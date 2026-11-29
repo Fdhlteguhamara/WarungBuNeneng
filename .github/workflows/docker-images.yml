@@ -308,10 +308,10 @@ jobs:
           fi
 
           docker image inspect \
-            "\$IMAGE_PREFIX-app:$PREVIOUS_TAG" >/dev/null
+            "\$IMAGE_PREFIX-app:\$PREVIOUS_TAG" >/dev/null
 
           docker image inspect \
-            "\$IMAGE_PREFIX-web:$PREVIOUS_TAG" >/dev/null
+            "\$IMAGE_PREFIX-web:\$PREVIOUS_TAG" >/dev/null
 
           echo "Pulling new release images"
 
