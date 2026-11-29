@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/fdhlteguhamara/warungbuneneng-app:${IMAGE_TAG:-latest}
+    image: ghcr.io/fdhlteguhamara/warungbuneneng-app:${IMAGE_TAG:?IMAGE_TAG is required}
     restart: unless-stopped
     init: true
     working_dir: /var/www/html
@@ -12,7 +12,7 @@ services:
       - warung-network
 
   web:
-    image: ghcr.io/fdhlteguhamara/warungbuneneng-web:${IMAGE_TAG:-latest}
+    image: ghcr.io/fdhlteguhamara/warungbuneneng-web:${IMAGE_TAG:?IMAGE_TAG is required}
     restart: unless-stopped
     init: true
     ports:

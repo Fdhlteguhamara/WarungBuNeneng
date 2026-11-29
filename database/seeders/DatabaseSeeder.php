@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             UnitSeeder::class,
             CategorySeeder::class,
             UserSeeder::class,
+            ExpenseCategorySeeder::class,
         ]);
     }
 }

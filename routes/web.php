@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\OwnerFundTransactionController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +40,14 @@ Route::middleware(['auth', 'role:admin,cashier'])->group(function () {
 
     // Khusus Pemilik Warung (Admin)
     Route::middleware('role:admin')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::get('/expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::get('/owner-fund-transactions', [OwnerFundTransactionController::class, 'index'])->name('owner_fund_transactions.index');
+        Route::get('/owner-fund-transactions/create', [OwnerFundTransactionController::class, 'create'])->name('owner_fund_transactions.create');
+        Route::post('/owner-fund-transactions', [OwnerFundTransactionController::class, 'store'])->name('owner_fund_transactions.store');
+
         // Form Tambah Produk (Didaftarkan sebelum {product} agar tidak tertimpa)
         Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');

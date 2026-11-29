@@ -5,6 +5,10 @@
 vendor/
 node_modules/
 .phpunit.result.cache
+*.bak
+*.backup
+*.old
 
 # Generated frontend assets
 /public/build
+storage/logs/*

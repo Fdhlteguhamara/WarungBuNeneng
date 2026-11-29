@@ -182,8 +182,16 @@ jobs:
           cd /opt/warungbuneneng
 
           IMAGE_TAG='${IMAGE_TAG}'
+
+          if [[ ! "\$IMAGE_TAG" =~ ^sha-[0-9a-f]{40}$ ]]; then
+            echo "ERROR: Invalid IMAGE_TAG format."
+            exit 1
+          fi
+
           GHCR_USERNAME='${GHCR_USERNAME}'
           GHCR_TOKEN_B64='${GHCR_TOKEN_B64}'
+
+          IMAGE_PREFIX='ghcr.io/fdhlteguhamara/warungbuneneng'
 
           DOCKER_CONFIG="\$(mktemp -d)"
           export DOCKER_CONFIG
@@ -197,14 +205,39 @@ jobs:
             -f deployment/compose.production.yaml
           )
 
-          OLD_COMPOSE=(
-            docker compose
-            -p warungbuneneng
-            -f /opt/warungbuneneng/compose.production.yaml
-          )
+          rollback() {
+            echo "Starting rollback to \$PREVIOUS_TAG..."
+
+            ROLLBACK_DONE=true
+            export IMAGE_TAG="\$PREVIOUS_TAG"
+
+            if ! "\${NEW_COMPOSE[@]}" up -d --pull never; then
+              echo "CRITICAL: Rollback Compose failed."
+              return 1
+            fi
+
+            echo "Checking rollback health..."
+
+            for attempt in {1..30}; do
+              if curl -fsS --max-time 5 \
+                http://172.18.0.1:8080/up >/dev/null 2>&1; then
+                echo "Rollback health check passed."
+                return 0
+              fi
+
+              echo "Rollback health attempt \$attempt/30 failed."
+              sleep 5
+            done
+
+            echo "CRITICAL: Rollback health check failed."
+            return 1
+
+          }
 
           cleanup() {
             STATUS=\$?
+
+            trap - EXIT
 
             if [ "\$STATUS" -ne 0 ] &&
                [ "\$DEPLOY_STARTED" = "true" ] &&
@@ -212,13 +245,11 @@ jobs:
 
               echo "Deployment failed. Attempting rollback..."
 
-              if "\${OLD_COMPOSE[@]}" up -d; then
-                echo "Rollback completed successfully."
+              if rollback; then
+                echo "Previous release restored successfully."
               else
-                echo "CRITICAL: Rollback failed. Manual intervention required."
+                echo "CRITICAL: Manual intervention required."
               fi
-
-              ROLLBACK_DONE=true
             fi
 
             docker logout ghcr.io >/dev/null 2>&1 || true
@@ -240,23 +271,65 @@ jobs:
           export IMAGE_TAG
 
           echo "Validating Compose configuration..."
+
           "\${NEW_COMPOSE[@]}" config --quiet
 
-          echo "Pulling release images: \$IMAGE_TAG"
+          echo "Detecting currently running release.."
+
+          PREVIOUS_APP_IMAGE=\$(docker inspect \
+            --format '{{.Config.Image}}' warungbuneneng-app-1)
+
+          PREVIOUS_WEB_IMAGE=\$(docker inspect \
+            --format '{{.Config.Image}}' warungbuneneng-web-1)
+
+          PREVIOUS_APP_TAG="\${PREVIOUS_APP_IMAGE##*:}"
+          PREVIOUS_WEB_TAG="\${PREVIOUS_WEB_IMAGE##*:}"
+
+          if [[ "\$PREVIOUS_APP_IMAGE" != "\$IMAGE_PREFIX-app:"* ]] ||
+             [[ "\$PREVIOUS_WEB_IMAGE" != "\$IMAGE_PREFIX-web:"* ]]; then
+            echo "ERROR: Unexpected currently running image."
+            exit 1
+          fi
+
+          if [[ ! "\$PREVIOUS_APP_TAG" =~ ^sha-[0-9a-f]{40}$ ]] ||
+             [[ "\$PREVIOUS_APP_TAG" != "\$PREVIOUS_WEB_TAG" ]]; then
+            echo "ERROR: App and Web release tags do not match. "
+            exit 1
+          fi
+
+          PREVIOUS_TAG="\$PREVIOUS_APP_TAG"
+
+          echo "Previous release: \$PREVIOUS_TAG"
+          echo "New release: \$IMAGE_TAG"
+
+          if [ "\$PREVIOUS_TAG" = "\$IMAGE_TAG" ]; then
+            echo "ERROR: New release matches current release."
+            exit 1
+          fi
+
+          docker image inspect \
+            "\$IMAGE_PREFIX-app:$PREVIOUS_TAG" >/dev/null
+
+          docker image inspect \
+            "\$IMAGE_PREFIX-web:$PREVIOUS_TAG" >/dev/null
+
+          echo "Pulling new release images"
+
           "\${NEW_COMPOSE[@]}" pull
 
           echo "Starting deployment..."
+
           DEPLOY_STARTED=true
 
-          "\${NEW_COMPOSE[@]}" up -d
+          "\${NEW_COMPOSE[@]}" up -d --pull never
 
-          echo "Checking HTTP health..."
+          echo "Checking application health..."
 
           HEALTHY=false
 
           for attempt in {1..30}; do
             if curl -fsS --max-time 5 \
-              http://172.18.0.1:8080/ >/dev/null 2>&1; then
+              http://172.18.0.1:8080/up >/dev/null 2>&1; then
               HEALTHY=true
               break
             fi
@@ -266,10 +339,11 @@ jobs:
           done
 
           if [ "\$HEALTHY" != "true" ]; then
-            echo "HTTP health check failed."
+            echo "ERROR: New release health check failed."
             exit 1
           fi
 
           echo "Production deployment successful."
+
           DEPLOY_STARTED=false
           REMOTE

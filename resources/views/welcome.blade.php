@@ -191,6 +191,53 @@
 
             @if (auth()->user()->isAdmin())
             <div class="card">
+                <h3>📊 Laporan Usaha</h3>
+                <p>
+                    Lihat omzet, uang diterima, piutang, COGS, laba, stok rendah, dan dana pemilik per periode.
+                </p>
+                <div class="actions">
+                    <a class="btn btn-primary"
+                       href="{{ route('reports.index') }}">
+                        Buka Laporan
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>💰 Dana Pemilik</h3>
+                <p>
+                    Catat setoran modal dan penarikan pribadi secara terpisah dari laba warung.
+                </p>
+                <div class="actions">
+                    <a class="btn btn-primary"
+                       href="{{ route('owner_fund_transactions.index') }}">
+                        Riwayat Dana
+                    </a>
+                    <a class="btn btn-secondary"
+                       href="{{ route('owner_fund_transactions.create') }}">
+                        + Catat Dana
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pengeluaran Operasional</h3>
+                <p>
+                    Catat biaya listrik, air, kemasan, transportasi, dan beban operasional lainnya.
+                </p>
+                <div class="actions">
+                    <a class="btn btn-primary"
+                       href="{{ route('expenses.index') }}">
+                        Daftar Pengeluaran
+                    </a>
+                    <a class="btn btn-secondary"
+                       href="{{ route('expenses.create') }}">
+                        + Tambah Pengeluaran
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
                 <h3>🚚 Pembelian</h3>
                 <p>
                     Kelola pembelian barang dari pemasok dan penerimaan stok.

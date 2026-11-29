@@ -96,6 +96,9 @@ class AuthTest extends TestCase
         $this->get(route('products.index'))->assertRedirect(route('login'));
         $this->get(route('purchases.index'))->assertRedirect(route('login'));
         $this->get(route('stock_movements.index'))->assertRedirect(route('login'));
+        $this->get(route('expenses.index'))->assertRedirect(route('login'));
+        $this->get(route('owner_fund_transactions.index'))->assertRedirect(route('login'));
+        $this->get(route('reports.index'))->assertRedirect(route('login'));
     }
 
     public function test_cashier_can_access_sales_and_products_catalog(): void
@@ -114,6 +117,9 @@ class AuthTest extends TestCase
         $this->actingAs($cashier)->get(route('purchases.index'))->assertForbidden();
         $this->actingAs($cashier)->get(route('stock_movements.index'))->assertForbidden();
         $this->actingAs($cashier)->get(route('products.create'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('expenses.index'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('owner_fund_transactions.index'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('reports.index'))->assertForbidden();
     }
 
     public function test_admin_can_access_all_modules(): void
