@@ -12,8 +12,10 @@
         input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; }
         .errors { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 6px; }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
 <main class="container">
     <h1>Catat Transaksi Dana Pemilik</h1>
     <p><a href="{{ route('owner_fund_transactions.index') }}">Kembali ke daftar dana pemilik</a></p>

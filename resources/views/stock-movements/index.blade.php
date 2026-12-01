@@ -66,22 +66,14 @@
             gap: 12px;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <h1>Riwayat Pergerakan Stok</h1>
         <p class="description">
             Warung Bu Neneng — Catatan perubahan stok barang.
-        </p>
-
-        <p>
-            <a href="{{ url('/') }}">Dashboard</a>
-            |
-            <a href="{{ route('products.index') }}">Daftar Produk</a>
-            |
-            <a href="{{ route('purchases.index') }}">Daftar Pembelian</a>
-            |
-            <a href="{{ route('sales.index') }}">Daftar Penjualan</a>
         </p>
 
         <div class="table-wrapper">

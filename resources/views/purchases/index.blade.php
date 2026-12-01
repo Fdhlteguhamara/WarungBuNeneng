@@ -67,8 +67,10 @@
             margin-top: 20px;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <h1>Daftar Pembelian</h1>
         
@@ -82,20 +84,11 @@
             Warung Bu Neneng — Kelola pembelian dan penerimaan stok.
         </p>
         
-	<p>
-	    <a href="{{ url('/') }}">Dashboard</a>
-	    |
-	    <a href="{{ route('products.index') }}">Daftar Produk</a>
-	    |
-	    <a href="{{ route('stock_movements.index') }}">Riwayat Stok</a>
-	</p>
-
-        <p>
-            <a href="{{ route('purchases.create') }}"
-            style="display: inline-block; padding: 10px 16px; background: #2563eb; color: white; text-decoration: none; border-radius: 4px;">
+        <div class="page-actions">
+            <a class="button" href="{{ route('purchases.create') }}">
                 + Tambah Pembelian
             </a>
-        </p>
+        </div>
 
         <div class="table-wrapper">
             <table>

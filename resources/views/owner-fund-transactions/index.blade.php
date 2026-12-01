@@ -17,8 +17,10 @@
         .empty { text-align: center; color: #777; padding: 32px; }
         .pagination { margin-top: 20px; }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
 <main class="container">
     <h1>Transaksi Dana Pemilik</h1>
 
@@ -28,11 +30,9 @@
         </p>
     @endif
 
-    <p>
-        <a href="{{ url('/') }}">Dashboard</a>
-        |
-        <a href="{{ route('owner_fund_transactions.create') }}">+ Catat Transaksi Dana</a>
-    </p>
+    <div class="page-actions">
+        <a class="button" href="{{ route('owner_fund_transactions.create') }}">+ Catat Transaksi Dana</a>
+    </div>
 
     <div class="summary">
         <div><strong>Setoran modal</strong><br>Rp {{ number_format($capitalIn, 0, ',', '.') }}</div>

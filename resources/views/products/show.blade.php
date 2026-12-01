@@ -151,17 +151,11 @@
             font-size: 13px;
         }
     </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="app-page">
+    @include('layouts.partials.app-header')
     <main class="container">
-        <div class="nav-links">
-            <a href="{{ route('products.index') }}">⬅ Kembali ke Daftar Produk</a>
-            <span>|</span>
-            <a href="{{ url('/') }}">Dashboard</a>
-            <span>|</span>
-            <a href="{{ route('stock_movements.index', ['product_id' => $product->id]) }}">Lihat Semua Mutasi Produk Ini</a>
-        </div>
-
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif

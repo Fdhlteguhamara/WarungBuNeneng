@@ -57,8 +57,10 @@
             color: #b91c1c;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <h1>Tambah Barang</h1>
         <p>Nomor pembelian: <strong>{{ $purchase->purchase_number }}</strong></p>

@@ -68,8 +68,10 @@
             margin-top: 5px;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <h1>Tambah Penjualan</h1>
     <p>Warung Bu Neneng — Buat transaksi penjualan baru.</p>
 

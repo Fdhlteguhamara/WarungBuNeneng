@@ -93,8 +93,10 @@
             margin-bottom: 18px;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <h1>Edit Informasi Produk</h1>
         <p class="description">

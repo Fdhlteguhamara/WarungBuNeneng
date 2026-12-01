@@ -102,8 +102,11 @@
             font-size: 14px;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
+    <main class="container">
     
     @if (session('success'))
         <div class="alert-success">
@@ -114,14 +117,6 @@
     <h1>Daftar Penjualan</h1>
     <p class="subtitle">
         Warung Bu Neneng — Kelola transaksi penjualan dan pembayaran.
-    </p>
-
-    <p> 
-        <a href="{{ url('/') }}">Dashboard</a>
-        |
-        <a href="{{ route('products.index') }}">Daftar Produk</a>
-        |
-	<a href="{{ route('stock_movements.index') }}">Riwayat Stok</a>
     </p>
 
     <div class="toolbar">
@@ -182,5 +177,6 @@
     <div class="pagination">
         {{ $sales->links() }}
     </div>
+</main>
 </body>
 </html>

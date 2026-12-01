@@ -64,8 +64,10 @@
             margin-left: 8px;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <h1>Tambah Pembelian</h1>
         <p>Masukkan informasi awal transaksi pembelian barang.</p>

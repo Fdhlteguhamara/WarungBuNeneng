@@ -126,39 +126,21 @@
         }
         .pagination { margin-top: 18px; }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <h1>📦 Manajemen Produk & Satuan</h1>
         <p class="description">
             Warung Bu Neneng — Kelola daftar barang, satuan konversi, harga, dan batas stok minimum.
         </p>
 
-        <div class="nav-links">
-            <a href="{{ url('/') }}">⬅ Dashboard</a>
-            @if (auth()->user()?->isAdmin())
-                <span>|</span>
-                <a href="{{ route('purchases.index') }}">Pembelian</a>
-            @endif
-            <span>|</span>
-            <a href="{{ route('sales.index') }}">Penjualan</a>
-            @if (auth()->user()?->isAdmin())
-                <span>|</span>
-                <a href="{{ route('stock_movements.index') }}">Riwayat Mutasi Stok</a>
-            @endif
-            <span style="flex-grow: 1;"></span>
-            @if (auth()->user()?->isAdmin())
+        @if (auth()->user()?->isAdmin())
+            <div class="page-actions">
                 <a href="{{ route('products.create') }}" class="btn btn-primary">+ Tambah Produk Baru</a>
-            @endif
-            @auth
-                <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
-                    @csrf
-                    <button type="submit" class="btn btn-outline" style="font-size: 12px; padding: 6px 10px;">
-                        Keluar ({{ auth()->user()->name }})
-                    </button>
-                </form>
-            @endauth
-        </div>
+            </div>
+        @endif
 
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>

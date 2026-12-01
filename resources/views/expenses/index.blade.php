@@ -16,8 +16,10 @@
         .empty { text-align: center; color: #777; padding: 32px; }
         .pagination { margin-top: 20px; }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
 <main class="container">
     <h1>Pengeluaran Operasional</h1>
     @if (session('success'))
@@ -26,11 +28,9 @@
         </p>
     @endif
 
-    <p>
-        <a href="{{ url('/') }}">Dashboard</a>
-        |
-        <a href="{{ route('expenses.create') }}">+ Tambah Pengeluaran</a>
-    </p>
+    <div class="page-actions">
+        <a class="button" href="{{ route('expenses.create') }}">+ Tambah Pengeluaran</a>
+    </div>
 
     <div class="summary">
         <strong>Total pengeluaran pada filter ini:</strong>

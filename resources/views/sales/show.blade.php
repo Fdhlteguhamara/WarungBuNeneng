@@ -114,8 +114,10 @@
             }
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+    @include('layouts.partials.app-header')
 <div class="container">
     <div class="header">
         <div>

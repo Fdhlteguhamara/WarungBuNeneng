@@ -52,8 +52,10 @@
             font-weight: bold;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <p>
             <a class="back-link" href="{{ route('purchases.index') }}">
@@ -74,10 +76,7 @@
                     onsubmit="return confirm('Yakin ingin menerima pembelian ini? Stok akan bertambah dan transaksi tidak dapat diterima ulang.');"
                 >
                     @csrf
-                    <button
-                        type="submit"
-                        style="padding: 10px 16px; background: #15803d; color: white; border: 0; border-radius: 4px; cursor: pointer;"
-                    >
+                    <button type="submit">
                         Terima Pembelian
                     </button>
                 </form>
@@ -90,10 +89,7 @@
             
             @if ($purchase->status === 'draft')
                 <p>
-                    <a
-                        href="{{ route('purchases.items.create', $purchase->id) }}"
-                        style="display: inline-block; padding: 10px 16px; background: #2563eb; color: white; text-decoration: none; border-radius: 4px;"
-                    >
+                    <a class="button" href="{{ route('purchases.items.create', $purchase->id) }}">
                         + Tambah Barang
                     </a>
                 </p>

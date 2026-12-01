@@ -19,18 +19,12 @@
         .note { color: #64736a; font-size: 13px; }
         .empty { text-align: center; color: #777; padding: 24px; }
     </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="app-page">
+    @include('layouts.partials.app-header')
 <main class="container">
     <h1>Laporan Usaha</h1>
-    <p>
-        <a href="{{ url('/') }}">Dashboard</a>
-        |
-        <a href="{{ route('sales.index') }}">Penjualan</a>
-        |
-        <a href="{{ route('expenses.index') }}">Pengeluaran</a>
-    </p>
-
     <div class="section">
         <form method="GET" action="{{ route('reports.index') }}">
             <div>

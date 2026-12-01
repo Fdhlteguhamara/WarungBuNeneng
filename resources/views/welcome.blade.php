@@ -3,275 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7f4">
     <title>Dashboard - Warung Bu Neneng</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f5;
-            color: #24332b;
-        }
-
-        header {
-            background: #176b45;
-            color: white;
-            padding: 28px 20px;
-        }
-
-        .container {
-            width: min(1000px, 92%);
-            margin: 0 auto;
-        }
-
-        header h1 {
-            margin: 0 0 8px;
-            font-size: 28px;
-        }
-
-        header p {
-            margin: 0;
-            color: #e1f1e8;
-        }
-
-        main {
-            padding: 30px 0;
-        }
-
-        .welcome {
-            margin-bottom: 24px;
-        }
-
-        .welcome h2 {
-            margin-bottom: 8px;
-        }
-
-        .welcome p {
-            color: #64736a;
-            line-height: 1.6;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-        }
-
-        .card {
-            background: white;
-            border: 1px solid #e1e8e3;
-            border-radius: 12px;
-            padding: 22px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
-        }
-
-        .card h3 {
-            margin-top: 0;
-            margin-bottom: 10px;
-        }
-
-        .card p {
-            color: #64736a;
-            line-height: 1.5;
-            min-height: 44px;
-        }
-
-        .actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 10px 14px;
-            border-radius: 7px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .btn-primary {
-            background: #176b45;
-            color: white;
-        }
-
-        .btn-secondary {
-            background: #e7f3ec;
-            color: #176b45;
-        }
-
-        .btn:hover {
-            opacity: 0.85;
-        }
-
-        footer {
-            text-align: center;
-            padding: 22px;
-            color: #748078;
-            font-size: 13px;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <header>
-        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <div>
-                <h1>Warung Bu Neneng</h1>
-                <p>Sistem pengelolaan warung keluarga</p>
+<body class="dashboard-page">
+    <div class="dashboard-shell">
+        <aside class="sidebar" aria-label="Navigasi utama">
+            <a class="brand" href="{{ route('dashboard') }}">
+                <span class="brand-mark" aria-hidden="true">W</span>
+                <span class="brand-copy">
+                    <strong>WarungKu</strong>
+                    <small>Warung Bu Neneng</small>
+                </span>
+            </a>
+
+            <nav class="side-nav">
+                <span class="nav-caption">MENU</span>
+                <a class="nav-link is-active" href="{{ route('dashboard') }}" aria-current="page">
+                    <span class="nav-icon" aria-hidden="true">⌂</span>Dashboard
+                </a>
+
+                <span class="nav-caption nav-caption-spaced">OPERASIONAL</span>
+                <a class="nav-link" href="{{ route('sales.index') }}">
+                    <span class="nav-icon" aria-hidden="true">＋</span>Penjualan
+                </a>
+                <a class="nav-link" href="{{ route('products.index') }}">
+                    <span class="nav-icon" aria-hidden="true">▦</span>Produk &amp; stok
+                </a>
+
+                @if (auth()->user()->isAdmin())
+                    <span class="nav-caption nav-caption-spaced">PENGELOLAAN</span>
+                    <a class="nav-link" href="{{ route('purchases.index') }}">
+                        <span class="nav-icon" aria-hidden="true">↙</span>Pembelian
+                    </a>
+                    <a class="nav-link" href="{{ route('expenses.index') }}">
+                        <span class="nav-icon" aria-hidden="true">−</span>Pengeluaran
+                    </a>
+                    <a class="nav-link" href="{{ route('owner_fund_transactions.index') }}">
+                        <span class="nav-icon" aria-hidden="true">↔</span>Dana pemilik
+                    </a>
+
+                    <span class="nav-caption nav-caption-spaced">PEMANTAUAN</span>
+                    <a class="nav-link" href="{{ route('reports.index') }}">
+                        <span class="nav-icon" aria-hidden="true">▤</span>Laporan usaha
+                    </a>
+                    <a class="nav-link" href="{{ route('stock_movements.index') }}">
+                        <span class="nav-icon" aria-hidden="true">⟳</span>Riwayat stok
+                    </a>
+                @endif
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-summary">
+                    <span class="avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                    <span class="user-copy">
+                        <strong>{{ auth()->user()->name }}</strong>
+                        <small>{{ auth()->user()->isAdmin() ? 'Pemilik / Admin' : 'Kasir keluarga' }}</small>
+                    </span>
+                </div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="logout-button" type="submit">Keluar dari akun</button>
+                </form>
             </div>
-            @auth
-                <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.12); padding: 8px 14px; border-radius: 8px;">
-                    <div style="font-size: 13px; text-align: right;">
-                        <div style="font-weight: bold;">{{ auth()->user()->name }}</div>
-                        <div style="font-size: 11px; color: #d1fae5;">
-                            {{ auth()->user()->role === 'admin' ? '👑 Pemilik/Admin' : '🛒 Kasir Keluarga' }}
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="page-topbar">
+                <div>
+                    <span class="eyebrow">RUANG KERJA</span>
+                    <p>Dashboard <span aria-hidden="true">/</span> Ringkasan</p>
+                </div>
+                <span class="today-chip">{{ now()->format('d/m/Y') }}</span>
+            </header>
+
+            <div class="dashboard-content">
+                <section class="welcome-heading">
+                    <div>
+                        <span class="eyebrow">PUSAT AKTIVITAS WARUNG</span>
+                        <h1>Selamat datang, {{ auth()->user()->name }}</h1>
+                        <p>Pilih aktivitas yang ingin Anda lakukan hari ini.</p>
+                    </div>
+                </section>
+
+                <section class="welcome-banner" aria-labelledby="banner-title">
+                    <div class="banner-content">
+                        <span class="banner-kicker">OPERASIONAL HARIAN</span>
+                        <h2 id="banner-title">Semua urusan warung,<br>lebih mudah dikelola.</h2>
+                        <p>Catat transaksi dengan rapi dan temukan informasi penting dari satu tempat.</p>
+                        <a class="button button-light" href="{{ route('sales.create') }}">
+                            Mulai penjualan <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                    <div class="banner-decoration" aria-hidden="true">
+                        <span class="banner-orbit"></span>
+                        <span class="banner-bag">W</span>
+                    </div>
+                </section>
+
+                <section class="quick-section" aria-labelledby="quick-title">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="quick-title">Akses cepat</h2>
+                            <p>Pintasan untuk pekerjaan yang sering dilakukan.</p>
                         </div>
                     </div>
-                    <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
-                        @csrf
-                        <button type="submit" style="background: #ffffff; color: #176b45; border: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; font-size: 12px; cursor: pointer;">
-                            Keluar
-                        </button>
-                    </form>
-                </div>
-            @endauth
-        </div>
-    </header>
-
-    <main class="container">
-        <section class="welcome">
-            <h2>Dashboard</h2>
-            <p>
-                Selamat datang! Pilih menu berikut untuk mengelola
-                pembelian barang dan transaksi penjualan warung.
-            </p>
-        </section>
-
-        <section class="grid">
-            <div class="card">
-                <h3>📦 Produk & Satuan</h3>
-                <p>
-                    Kelola master barang dagangan, multi-satuan, harga beli/jual, dan stok minimum.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-primary"
-                       href="{{ route('products.index') }}">
-                        Daftar Produk
-                    </a>
-                    @if (auth()->user()->isAdmin())
-                        <a class="btn btn-secondary"
-                           href="{{ route('products.create') }}">
-                            + Tambah Produk
+                    <div class="quick-grid">
+                        <a class="quick-card quick-card-primary" href="{{ route('sales.create') }}">
+                            <span class="quick-icon" aria-hidden="true">＋</span>
+                            <span><strong>Buat penjualan</strong><small>Catat transaksi baru</small></span>
+                            <span class="quick-arrow" aria-hidden="true">→</span>
                         </a>
-                    @endif
-                </div>
-            </div>
+                        <a class="quick-card" href="{{ route('sales.index') }}">
+                            <span class="quick-icon" aria-hidden="true">≡</span>
+                            <span><strong>Riwayat penjualan</strong><small>Lihat transaksi sebelumnya</small></span>
+                            <span class="quick-arrow" aria-hidden="true">→</span>
+                        </a>
+                        @if (auth()->user()->isAdmin())
+                            <a class="quick-card" href="{{ route('purchases.create') }}">
+                                <span class="quick-icon" aria-hidden="true">↙</span>
+                                <span><strong>Catat pembelian</strong><small>Perbarui stok barang</small></span>
+                                <span class="quick-arrow" aria-hidden="true">→</span>
+                            </a>
+                        @endif
+                    </div>
+                </section>
 
-            <div class="card">
-                <h3>🛒 Penjualan</h3>
-                <p>
-                    Catat transaksi penjualan dan pantau status pembayaran.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-primary"
-                       href="{{ route('sales.index') }}">
-                        Daftar Penjualan
-                    </a>
-                    <a class="btn btn-secondary"
-                       href="{{ route('sales.create') }}">
-                        + Buat Penjualan
-                    </a>
-                </div>
-            </div>
+                <section class="modules-section" aria-labelledby="modules-title">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="modules-title">Menu warung</h2>
+                            <p>Semua fitur tersusun berdasarkan kebutuhan.</p>
+                        </div>
+                    </div>
+                    <div class="module-grid">
+                        <a class="module-card" href="{{ route('products.index') }}">
+                            <span class="module-icon icon-products" aria-hidden="true">▦</span>
+                            <span class="module-copy">
+                                <strong>Produk &amp; satuan</strong>
+                                <small>Lihat barang, harga, satuan, dan jumlah stok.</small>
+                            </span>
+                            <span class="module-arrow" aria-hidden="true">→</span>
+                        </a>
+                        <a class="module-card" href="{{ route('sales.index') }}">
+                            <span class="module-icon icon-sales" aria-hidden="true">＋</span>
+                            <span class="module-copy">
+                                <strong>Penjualan</strong>
+                                <small>Buat transaksi dan pantau status pembayaran.</small>
+                            </span>
+                            <span class="module-arrow" aria-hidden="true">→</span>
+                        </a>
+                        @if (auth()->user()->isAdmin())
+                            <a class="module-card" href="{{ route('purchases.index') }}">
+                                <span class="module-icon icon-purchases" aria-hidden="true">↙</span>
+                                <span class="module-copy">
+                                    <strong>Pembelian &amp; restok</strong>
+                                    <small>Catat barang kulakan dan penerimaan stok.</small>
+                                </span>
+                                <span class="module-arrow" aria-hidden="true">→</span>
+                            </a>
+                            <a class="module-card" href="{{ route('reports.index') }}">
+                                <span class="module-icon icon-reports" aria-hidden="true">▤</span>
+                                <span class="module-copy">
+                                    <strong>Laporan usaha</strong>
+                                    <small>Tinjau omzet, pengeluaran, piutang, dan stok rendah.</small>
+                                </span>
+                                <span class="module-arrow" aria-hidden="true">→</span>
+                            </a>
+                            <a class="module-card" href="{{ route('expenses.index') }}">
+                                <span class="module-icon icon-expenses" aria-hidden="true">−</span>
+                                <span class="module-copy">
+                                    <strong>Pengeluaran</strong>
+                                    <small>Catat biaya operasional warung.</small>
+                                </span>
+                                <span class="module-arrow" aria-hidden="true">→</span>
+                            </a>
+                            <a class="module-card" href="{{ route('owner_fund_transactions.index') }}">
+                                <span class="module-icon icon-funds" aria-hidden="true">↔</span>
+                                <span class="module-copy">
+                                    <strong>Dana pemilik</strong>
+                                    <small>Pisahkan setoran modal dan penarikan pribadi.</small>
+                                </span>
+                                <span class="module-arrow" aria-hidden="true">→</span>
+                            </a>
+                            <a class="module-card" href="{{ route('stock_movements.index') }}">
+                                <span class="module-icon icon-stock" aria-hidden="true">⟳</span>
+                                <span class="module-copy">
+                                    <strong>Riwayat pergerakan stok</strong>
+                                    <small>Telusuri barang masuk dan keluar.</small>
+                                </span>
+                                <span class="module-arrow" aria-hidden="true">→</span>
+                            </a>
+                        @endif
+                    </div>
+                </section>
 
-            @if (auth()->user()->isAdmin())
-            <div class="card">
-                <h3>📊 Laporan Usaha</h3>
-                <p>
-                    Lihat omzet, uang diterima, piutang, COGS, laba, stok rendah, dan dana pemilik per periode.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-primary"
-                       href="{{ route('reports.index') }}">
-                        Buka Laporan
-                    </a>
-                </div>
+                <footer class="dashboard-footer">&copy; {{ date('Y') }} Warung Bu Neneng <span>•</span> Pengelolaan warung keluarga</footer>
             </div>
-
-            <div class="card">
-                <h3>💰 Dana Pemilik</h3>
-                <p>
-                    Catat setoran modal dan penarikan pribadi secara terpisah dari laba warung.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-primary"
-                       href="{{ route('owner_fund_transactions.index') }}">
-                        Riwayat Dana
-                    </a>
-                    <a class="btn btn-secondary"
-                       href="{{ route('owner_fund_transactions.create') }}">
-                        + Catat Dana
-                    </a>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>Pengeluaran Operasional</h3>
-                <p>
-                    Catat biaya listrik, air, kemasan, transportasi, dan beban operasional lainnya.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-primary"
-                       href="{{ route('expenses.index') }}">
-                        Daftar Pengeluaran
-                    </a>
-                    <a class="btn btn-secondary"
-                       href="{{ route('expenses.create') }}">
-                        + Tambah Pengeluaran
-                    </a>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>🚚 Pembelian</h3>
-                <p>
-                    Kelola pembelian barang dari pemasok dan penerimaan stok.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-primary"
-                       href="{{ route('purchases.index') }}">
-                        Daftar Pembelian
-                    </a>
-                    <a class="btn btn-secondary"
-                       href="{{ route('purchases.create') }}">
-                        + Tambah Pembelian
-                    </a>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>📋 Riwayat Mutasi Stok</h3>
-                <p>
-                    Audit trail seluruh pergerakan barang masuk dan keluar dengan filter tanggal.
-                </p>
-                <div class="actions">
-                    <a class="btn btn-primary"
-                       href="{{ route('stock_movements.index') }}">
-                        Audit Mutasi Stok
-                    </a>
-                </div>
-            </div>
-            @endif
-        </section>
-    </main>
-
-    <footer>
-        &copy; {{ date('Y') }} Warung Bu Neneng
-    </footer>
+        </main>
+    </div>
 </body>
 </html>

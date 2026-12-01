@@ -3,144 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Warung Bu Neneng</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 24px;
-            background: #f0f4f2;
-            color: #24332b;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .login-card {
-            background: white;
-            border-radius: 12px;
-            padding: 32px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            border: 1px solid #dce5e0;
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-        .header h1 {
-            margin: 0 0 6px;
-            color: #176b45;
-            font-size: 24px;
-        }
-        .header p {
-            margin: 0;
-            color: #64736a;
-            font-size: 14px;
-        }
-        .form-group {
-            margin-bottom: 18px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 6px;
-            color: #333;
-        }
-        .form-group input[type="email"],
-        .form-group input[type="password"] {
-            width: 100%;
-            padding: 11px 13px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        .form-group input:focus {
-            outline: none;
-            border-color: #176b45;
-            box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.15);
-        }
-        .remember-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 22px;
-            font-size: 13px;
-            color: #444;
-            cursor: pointer;
-        }
-        .btn-submit {
-            width: 100%;
-            padding: 12px;
-            background: #176b45;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .btn-submit:hover {
-            background: #125537;
-        }
-        .alert {
-            padding: 11px 14px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            font-size: 13px;
-        }
-        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-        .demo-box {
-            margin-top: 24px;
-            background: #f9fbf9;
-            border: 1px dashed #b8d2c2;
-            border-radius: 8px;
-            padding: 14px;
-            font-size: 12px;
-            color: #4a5c51;
-        }
-        .demo-box strong { color: #176b45; }
-    </style>
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Masuk - Warung Bu Neneng</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <div class="login-card">
-        <div class="header">
-            <h1>🏪 Warung Bu Neneng</h1>
-            <p>Silakan masuk dengan akun keluarga yang berwenang</p>
+<body class="login-page">
+    <main class="login-card">
+        <div class="login-brand">
+            <span class="brand-mark" aria-hidden="true">W</span>
+            <span class="brand-copy">
+                <strong>WarungKu</strong>
+                <small>Warung Bu Neneng</small>
+            </span>
         </div>
 
+        <header class="login-header">
+            <h1>Selamat datang</h1>
+            <p>Masuk untuk melanjutkan pengelolaan warung.</p>
+        </header>
+
         @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
+            <div class="login-alert login-alert-success" role="status">{{ session('success') }}</div>
         @endif
 
         @if (session('error'))
-            <div class="alert alert-error">{{ session('error') }}</div>
+            <div class="login-alert login-alert-error" role="alert">{{ session('error') }}</div>
         @endif
 
         @if ($errors->any())
-            <div class="alert alert-error">
-                @foreach ($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
+            <div class="login-alert login-alert-error" role="alert">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
         <form method="POST" action="{{ route('login.post') }}">
             @csrf
 
-            <div class="form-group">
-                <label for="email">Alamat Email</label>
-                <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="admin@warungku.local" required autofocus>
+            <div class="login-field">
+                <label for="email">Alamat email</label>
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    value="{{ old('email') }}"
+                    placeholder="nama@email.com"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
             </div>
 
-            <div class="form-group">
-                <label for="password">Kata Sandi</label>
-                <input type="password" name="password" id="password" placeholder="••••••••" required>
+            <div class="login-field">
+                <label for="password">Kata sandi</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="Masukkan kata sandi"
+                    autocomplete="current-password"
+                    required
+                >
             </div>
 
             <label class="remember-group">
@@ -148,8 +74,10 @@
                 Ingat saya di perangkat ini
             </label>
 
-            <button type="submit" class="btn-submit">Masuk ke Sistem</button>
+            <button type="submit" class="login-submit">Masuk ke Sistem</button>
         </form>
-    </div>
+
+        <footer class="login-footer">Akses khusus untuk pemilik dan keluarga yang berwenang.</footer>
+    </main>
 </body>
 </html>

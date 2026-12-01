@@ -84,8 +84,10 @@
             align-items: center;
         }
     </style>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+    <body class="app-page">
+        @include('layouts.partials.app-header')
     <main class="container">
         <h1>Tambah Produk Baru</h1>
         <p class="description">
